@@ -8,6 +8,8 @@
 | 2026-12-25 | v1 has an installer; no custom window, notifications or phone-to-PC transfer | Family use needs a normal install; the rest is separate work |
 | 2026-12-25 | MIT, copyright jorel13 | Personal project |
 | 2026-12-25 | Connect to the last known address first, then discovery, then a typed address | The S21 accepted connections while not announcing its connect service |
+| 2026-12-25 | .NET 10 and Windows Forms | Long-term support release, and tray icons are built in |
+| 2026-12-25 | Identify a phone by hardware serial | It is the same over USB and Wi-Fi and survives port changes |
 
 ## Open
 

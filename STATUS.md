@@ -1,10 +1,11 @@
 # Status
 
-**Version:** none yet - **Branch:** `feature/connection-spike` - **Updated:** 2026-12-25
+**Version:** 0.1.0 - **Branch:** `feature/tray-app` - **Updated:** 2026-12-25
 
 ## Current state
 
-- Step 1 (connection test) started. `spike/Test-Connection.ps1` finds, pairs, connects and opens scrcpy.
+- Tray app 0.1.0 works: phone list, Connect, Disconnect, settings, and messages with Retry.
+- Step 1 (connection test) is done except for the checks below. `spike/Test-Connection.ps1` is still needed for pairing.
 - scrcpy 5.1 installed through winget. adb discovery runs on this PC.
 - Licensing checked: see Docs/Licensing.md.
 
@@ -14,20 +15,23 @@
 - On the Galaxy S21 (Android 15): pairing with a code, connecting by typed address, reconnecting by remembered address (0.4s), and an 8-second scrcpy session with the planned options.
 - User confirmed mirroring and typing. After Wireless debugging was turned off and on, the script found the new port in 4.7s and connected in 0.2s, without pairing again.
 - adb also reconnected by itself on a later new port, with no script running.
+- Tray app on the S21: connect, disconnect, saved name, settings window and the not-found message, driven by a scratch test program. 17 automated tests pass.
 
 ## Not yet verified
 
 Everything that needs the phone (Galaxy S21):
 
-- [ ] Reconnect after a phone reboot, without pairing again
+- [ ] Reconnect after a phone reboot, without pairing again. An attempt on 2026-12-25 did not count: the phone's uptime was still 19 days.
+- [ ] Tray icon clicks by hand, Start with Windows, sound on the PC, two phones, and USB
 - [ ] Reconnect after the phone's IP address changes
 - [ ] Clear message when the phone is off Wi-Fi
 
 ## Next steps
 
-1. Run the phone checks above. If reconnecting is unreliable, rethink before building the app.
-2. Decide between downloading and bundling scrcpy.
-3. Build the tray app.
+1. Finish the phone checks above.
+2. Setup wizard with QR pairing and Samsung Auto Blocker help.
+3. USB fallback check, installer that downloads scrcpy (see Docs/Licensing.md), user guide.
+4. Companion phone app only if the reboot check shows it is needed.
 
 ## Notes
 

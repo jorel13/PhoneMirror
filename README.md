@@ -2,7 +2,23 @@
 
 A Windows tray app that lets you see and control your Android phone from your PC over home Wi-Fi. No account and no cloud service. It uses [scrcpy](https://github.com/Genymobile/scrcpy) for the mirroring.
 
-Early development: there is no app yet, only the step 1 connection test.
+Early development. There is no installer or setup wizard yet: pair the phone once with the connection test below, then use the tray app.
+
+## Tray app
+
+Build it with the .NET SDK (10 or newer), then run `PhoneMirror.exe`:
+
+```powershell
+dotnet build src\PhoneMirror.App -c Release
+.\src\PhoneMirror.App\bin\Release\net10.0-windows\PhoneMirror.exe
+```
+
+- **Double-click** the tray icon to connect to the last phone you used.
+- **Right-click** for phones, Connect or Disconnect, Settings and Exit.
+- **Settings** covers the phone's screen, sound, starting with Windows, and forgetting a phone. Forgetting only removes it from the app's list. To remove this PC's access, use Paired devices on the phone.
+- Settings are stored in `%APPDATA%\PhoneMirror\settings.json`.
+
+Run the tests with `dotnet test`. Set `PHONEMIRROR_REAL_PHONE=1` to include the check that needs a paired phone.
 
 ## Connection test
 
