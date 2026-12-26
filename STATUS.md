@@ -28,3 +28,7 @@ Everything that needs the phone (Galaxy S21):
 1. Run the phone checks above. If reconnecting is unreliable, rethink before building the app.
 2. Decide between downloading and bundling scrcpy.
 3. Build the tray app.
+
+## Notes
+
+- An adb server from the Android SDK (37.0.3) was already running and is the one the test used. It lacks the auto-reconnect fix in 37.0.4, so update Platform-Tools if reconnecting is flaky.

@@ -25,3 +25,7 @@ Checked 2026-12-25 against scrcpy 5.2 for Windows (64-bit). This is an engineeri
 
 1. **Setup downloads the official scrcpy release (recommended).** Pin the version and SHA-256. The user sees only a progress bar, and we do not redistribute the binaries. Needs internet during setup.
 2. **Bundle.** Replace adb with one whose source is tagged (35.0.2) or build it ourselves, add all notices, and host the FFmpeg, libusb and adb source next to each release. Works offline. Needs a retest with the older adb and repeats for each update.
+
+## Why not the older adb
+
+Google's [release notes](https://developer.android.com/tools/releases/platform-tools) list QR-code pairing in 37.0.3 and a fix for wireless auto-reconnect in 37.0.4. Bundling 35.0.2 would lose both, so option 2 realistically means building a current adb ourselves, if matching source can be found.
