@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+spike/logs/
+*.apk
+*.keystore
+local.properties
