@@ -1,0 +1,13 @@
+# Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-25 | Tray app around scrcpy's own window | scrcpy already does mirroring and input well |
+| 2026-12-25 | Wireless debugging first, USB as fallback | Pairing is meant to survive reboots; no cable needed |
+| 2026-12-25 | Phone app that re-enables Wireless debugging waits for v1.1, opt-in | More to maintain, and it leaves debugging on after reboots |
+| 2026-12-25 | v1 has an installer; no custom window, notifications or phone-to-PC transfer | Family use needs a normal install; the rest is separate work |
+| 2026-12-25 | MIT, copyright jorel13 | Personal project |
+
+## Open
+
+- Bundle scrcpy, or have setup download it? Recommended: download. See [Licensing.md](Licensing.md).
