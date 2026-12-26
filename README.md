@@ -13,6 +13,8 @@ Needs Windows 11, PowerShell 7, Android 11 or newer, and scrcpy (`winget install
 3. From the `spike` folder, run `.\Test-Connection.ps1 Pair` and type the code when asked.
 4. Run `.\Test-Connection.ps1 Mirror`.
 
+If the script can't find the phone, add `-Address` with the **IP address & Port** from the main Wireless debugging screen (not the pairing screen). The script remembers it until the port changes.
+
 `Status` shows what adb can see. `Connect` connects without opening the window.
 
 ## License

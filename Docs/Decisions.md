@@ -7,6 +7,7 @@
 | 2026-12-25 | Phone app that re-enables Wireless debugging waits for v1.1, opt-in | More to maintain, and it leaves debugging on after reboots |
 | 2026-12-25 | v1 has an installer; no custom window, notifications or phone-to-PC transfer | Family use needs a normal install; the rest is separate work |
 | 2026-12-25 | MIT, copyright jorel13 | Personal project |
+| 2026-12-25 | Connect to the last known address first, then discovery, then a typed address | The S21 accepted connections while not announcing its connect service |
 
 ## Open
 
