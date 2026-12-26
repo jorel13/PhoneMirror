@@ -12,7 +12,7 @@ public static partial class AdbParser
     [GeneratedRegex(@"^(?<serial>.+?)\s+(?<state>device|offline|unauthorized|authorizing|connecting|no permissions|recovery|sideload)\b(?<rest>.*)$")]
     private static partial Regex DeviceLine();
 
-    [GeneratedRegex(@"^(?<name>.+?)\s+_adb-tls-connect\._tcp\.?\s+(?<address>\S+:\d+)\s*$")]
+    [GeneratedRegex(@"^(?<name>.+?)\s+_adb-tls-(?<kind>connect|pairing)\._tcp\.?\s+(?<address>\S+:\d+)\s*$")]
     private static partial Regex ServiceLine();
 
     [GeneratedRegex(@"\bmodel:(?<model>\S+)")]
@@ -34,10 +34,14 @@ public static partial class AdbParser
                     model.Success ? model.Groups["model"].Value.Replace('_', ' ') : null);
             })];
 
-    public static IReadOnlyList<AdbService> ParseConnectServices(string output) =>
+    public static IReadOnlyList<AdbService> ParseConnectServices(string output) => ParseServices(output, "connect");
+
+    public static IReadOnlyList<AdbService> ParsePairingServices(string output) => ParseServices(output, "pairing");
+
+    private static IReadOnlyList<AdbService> ParseServices(string output, string kind) =>
         [.. Lines(output)
             .Select(l => ServiceLine().Match(l))
-            .Where(m => m.Success)
+            .Where(m => m.Success && m.Groups["kind"].Value == kind)
             .Select(m => new AdbService(m.Groups["name"].Value, m.Groups["address"].Value))];
 
     /// <summary>The hardware serial inside a wireless name, or null if it is not one.</summary>

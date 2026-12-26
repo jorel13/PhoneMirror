@@ -10,6 +10,8 @@
 | 2026-12-25 | Connect to the last known address first, then discovery, then a typed address | The S21 accepted connections while not announcing its connect service |
 | 2026-12-25 | .NET 10 and Windows Forms | Long-term support release, and tray icons are built in |
 | 2026-12-25 | Identify a phone by hardware serial | It is the same over USB and Wi-Fi and survives port changes |
+| 2026-12-25 | QR pairing shows our own code and runs `adb pair` | Same method Android Studio uses; nothing to type. New name and password for every attempt |
+| 2026-12-25 | QRCoder library (MIT) for the QR image | Small, and avoids writing our own encoder |
 
 ## Open
 

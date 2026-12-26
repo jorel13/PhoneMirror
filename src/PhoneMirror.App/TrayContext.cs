@@ -16,9 +16,11 @@ internal sealed class TrayContext : ApplicationContext
     private readonly Dictionary<string, MirrorSession> _sessions = [];
     private readonly HashSet<string> _busy = [];
     private readonly string? _scrcpy;
+    private readonly AdbClient? _adb;
     private readonly PhoneFinder? _finder;
     private IReadOnlyList<Phone> _phones = [];
     private SettingsForm? _settingsForm;
+    private SetupWizard? _wizard;
     private bool _scanning;
 
     public TrayContext(SettingsStore store)
@@ -28,14 +30,24 @@ internal sealed class TrayContext : ApplicationContext
         _ = _menu.Handle;   // installs the Windows Forms synchronization context
         _ui = SynchronizationContext.Current!;
         _scrcpy = Scrcpy.Find(AppContext.BaseDirectory, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
-        if (_scrcpy is not null) _finder = new PhoneFinder(new AdbClient(Scrcpy.AdbBeside(_scrcpy)));
+        if (_scrcpy is not null)
+        {
+            _adb = new AdbClient(Scrcpy.AdbBeside(_scrcpy));
+            _finder = new PhoneFinder(_adb);
+        }
 
         _menu.Opening += (_, e) => { BuildMenu(); e.Cancel = false; };
         _icon = new NotifyIcon { Icon = DrawIcon(), Text = "PhoneMirror", ContextMenuStrip = _menu, Visible = true };
-        _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) Connect(DefaultPhoneId()); };
+        _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) ConnectDefault(); };
         _refresh.Tick += async (_, _) => await RefreshPhonesAsync();
         _refresh.Start();
-        _ = RefreshPhonesAsync();
+        _ = StartAsync();
+    }
+
+    private async Task StartAsync()
+    {
+        await RefreshPhonesAsync();
+        if (_settings.Phones.Count == 0 && !_phones.Any(p => p.State == PhoneState.Ready)) ShowWizard();
     }
 
     private void BuildMenu()
@@ -56,7 +68,7 @@ internal sealed class TrayContext : ApplicationContext
             item.Click += (_, _) => { if (open) Disconnect(id); else Connect(id); };
             _menu.Items.Add(item);
         }
-        if (ids.Count == 0) _menu.Items.Add("Find my phone", null, (_, _) => Connect(null));
+        _menu.Items.Add("Add a phone...", null, (_, _) => ShowWizard());
 
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("Settings...", null, (_, _) => ShowSettings());
@@ -78,10 +90,11 @@ internal sealed class TrayContext : ApplicationContext
     private string NameOf(string id) =>
         _settings.NameOf(id) ?? _phones.FirstOrDefault(p => p.Id == id)?.Model ?? "phone";
 
-    private string? DefaultPhoneId()
+    private void ConnectDefault()
     {
-        if (_settings.LastPhoneId is { } last) return last;
-        return _phones.Count == 1 ? _phones[0].Id : null;
+        if (_settings.LastPhoneId is { } last) Connect(last);
+        else if (_phones.Count > 0 || _settings.Phones.Count > 0) Connect(null);
+        else ShowWizard();
     }
 
     private async Task RefreshPhonesAsync()
@@ -95,11 +108,7 @@ internal sealed class TrayContext : ApplicationContext
 
     private async void Connect(string? id)
     {
-        if (_finder is null || _scrcpy is null)
-        {
-            Problem("scrcpy is not installed", "PhoneMirror needs scrcpy to show your phone. Install it, then start PhoneMirror again.\n\nwinget install --id Genymobile.scrcpy --exact", null);
-            return;
-        }
+        if (_finder is null || _scrcpy is null) { ScrcpyMissing(); return; }
         var key = id ?? "";
         if ((id is not null && _sessions.ContainsKey(id)) || !_busy.Add(key)) return;
         _icon.Text = "PhoneMirror - connecting";
@@ -159,7 +168,7 @@ internal sealed class TrayContext : ApplicationContext
         ConnectOutcome.NotApproved => ("The phone has not approved this PC",
             "Unlock the phone and accept the \"Allow debugging\" message, then choose Retry."),
         ConnectOutcome.CouldNotConnect => ("Found the phone, but could not connect",
-            "This PC may need to be paired again. On the phone, open Developer options > Wireless debugging and check Paired devices."),
+            "This PC may need to be paired again. Right-click the PhoneMirror icon and choose Add a phone."),
         _ => ("Could not find the phone",
             "1. Check that the phone is on the same Wi-Fi network as this PC.\n" +
             "2. On the phone, open Developer options and turn on Wireless debugging.\n" +
@@ -182,6 +191,24 @@ internal sealed class TrayContext : ApplicationContext
         if (TaskDialog.ShowDialog(page) == retryButton) retry!();
     }
 
+    private static void ScrcpyMissing() => Problem("scrcpy is not installed",
+        "PhoneMirror needs scrcpy to show your phone. Install it, then start PhoneMirror again.\n\nwinget install --id Genymobile.scrcpy --exact", null);
+
+    private void ShowWizard()
+    {
+        if (_adb is null || _finder is null) { ScrcpyMissing(); return; }
+        if (_wizard is { IsDisposed: false }) { _wizard.Activate(); return; }
+        _wizard = new SetupWizard(_adb, _finder) { Icon = _icon.Icon };
+        _wizard.PhoneAdded += (phone, name) =>
+        {
+            _settings.Remember(phone.Id, name);
+            _store.Save(_settings);
+        };
+        _wizard.ConnectRequested += id => Connect(id);
+        _wizard.Show();
+        _wizard.Activate();
+    }
+
     private void ShowSettings()
     {
         if (_settingsForm is { IsDisposed: false }) { _settingsForm.Activate(); return; }
@@ -193,6 +220,7 @@ internal sealed class TrayContext : ApplicationContext
     protected override void ExitThreadCore()
     {
         _refresh.Stop();
+        _wizard?.Close();
         foreach (var session in _sessions.Values.ToList()) session.Close();
         _icon.Visible = false;
         _icon.Dispose();

@@ -9,6 +9,7 @@ Checked 2026-12-25 against scrcpy 5.2 for Windows (64-bit). This is an engineeri
 | dav1d (inside avcodec) | BSD 2-clause | Include the notice |
 | FFmpeg DLLs | LGPL 2.1+ (the shipped DLL reports LGPL) | Include the license, provide matching source and build steps |
 | libusb DLL | LGPL 2.1 | Include the license, provide matching source |
+| QRCoder (part of our app) | MIT | Include the notice |
 | adb, AdbWinApi | Apache 2.0 source | Include the license and notices |
 | libusb compiled into adb.exe | LGPL 2.1 | Include the license; provide libusb source and what is needed to relink adb |
 
