@@ -1,4 +1,4 @@
-using System.Drawing.Drawing2D;
+using System.Diagnostics;
 using PhoneMirror.Core;
 
 namespace PhoneMirror.App;
@@ -37,7 +37,7 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         _menu.Opening += (_, e) => { BuildMenu(); e.Cancel = false; };
-        _icon = new NotifyIcon { Icon = DrawIcon(), Text = "PhoneMirror", ContextMenuStrip = _menu, Visible = true };
+        _icon = new NotifyIcon { Icon = new Icon(typeof(TrayContext).Assembly.GetManifestResourceStream("PhoneMirror.ico")!, SystemInformation.SmallIconSize), Text = "PhoneMirror", ContextMenuStrip = _menu, Visible = true };
         _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) ConnectDefault(); };
         _refresh.Tick += async (_, _) => await RefreshPhonesAsync();
         _refresh.Start();
@@ -72,6 +72,7 @@ internal sealed class TrayContext : ApplicationContext
 
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("Settings...", null, (_, _) => ShowSettings());
+        _menu.Items.Add("User guide", null, (_, _) => ShowGuide());
         _menu.Items.Add("Exit", null, (_, _) => ExitThread());
     }
 
@@ -79,8 +80,10 @@ internal sealed class TrayContext : ApplicationContext
     {
         if (_sessions.ContainsKey(id)) return "open";
         if (_busy.Contains(id)) return "connecting";
-        return _phones.FirstOrDefault(p => p.Id == id)?.State switch
+        var phone = _phones.FirstOrDefault(p => p.Id == id);
+        return phone?.State switch
         {
+            PhoneState.Ready when phone.IsUsb => "ready, USB cable",
             PhoneState.Ready or PhoneState.Announced => "ready",
             PhoneState.NotApproved => "needs approval on the phone",
             _ => "not found",
@@ -150,7 +153,7 @@ internal sealed class TrayContext : ApplicationContext
             session.Dispose();
             if (code == 0 || closing) return;
             if (code == Scrcpy.DeviceDisconnected)
-                Problem($"{name} disconnected", "The connection to the phone was lost. Check that it is on Wi-Fi and that Wireless debugging is on.", () => Connect(phone.Id));
+                Problem($"{name} disconnected", "The connection to the phone was lost. Check that it is on Wi-Fi and that Wireless debugging is on, or plug it in with a USB cable.", () => Connect(phone.Id));
             else
                 Problem($"Could not show {name}", output, () => Connect(phone.Id));
         }, null);
@@ -166,13 +169,15 @@ internal sealed class TrayContext : ApplicationContext
     private static (string Title, string Text) Explain(ConnectOutcome outcome) => outcome switch
     {
         ConnectOutcome.NotApproved => ("The phone has not approved this PC",
-            "Unlock the phone and accept the \"Allow debugging\" message, then choose Retry."),
+            "Unlock the phone and tap Allow on the debugging message, then choose Retry."),
         ConnectOutcome.CouldNotConnect => ("Found the phone, but could not connect",
-            "This PC may need to be paired again. Right-click the PhoneMirror icon and choose Add a phone."),
+            "This PC may need to be paired again. Right-click the PhoneMirror icon and choose Add a phone.\n\n" +
+            "If USB debugging is on, you can also plug the phone in with a cable and choose Retry."),
         _ => ("Could not find the phone",
             "1. Check that the phone is on the same Wi-Fi network as this PC.\n" +
             "2. On the phone, open Developer options and turn on Wireless debugging.\n" +
-            "3. If it is already on, turn it off and on again.\n\nThen choose Retry."),
+            "3. If it is already on, turn it off and on again.\n\n" +
+            "Or, if USB debugging is on, plug the phone in with a cable.\n\nThen choose Retry."),
     };
 
     private static void Problem(string title, string text, Action? retry)
@@ -192,7 +197,7 @@ internal sealed class TrayContext : ApplicationContext
     }
 
     private static void ScrcpyMissing() => Problem("scrcpy is not installed",
-        "PhoneMirror needs scrcpy to show your phone. Install it, then start PhoneMirror again.\n\nwinget install --id Genymobile.scrcpy --exact", null);
+        "PhoneMirror needs scrcpy to show your phone. Exit PhoneMirror, then run its installer again to download it.", null);
 
     private void ShowWizard()
     {
@@ -207,6 +212,12 @@ internal sealed class TrayContext : ApplicationContext
         _wizard.ConnectRequested += id => Connect(id);
         _wizard.Show();
         _wizard.Activate();
+    }
+
+    private static void ShowGuide()
+    {
+        try { Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "UserGuide.html")) { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception e) { Problem("Could not open the user guide", e.Message, null); }
     }
 
     private void ShowSettings()
@@ -228,23 +239,4 @@ internal sealed class TrayContext : ApplicationContext
     }
 
     private static string Escape(string text) => text.Replace("&", "&&");
-
-    private static Icon DrawIcon()
-    {
-        using var bitmap = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bitmap))
-        using (var body = new GraphicsPath())
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            body.AddArc(7, 1, 6, 6, 180, 90);
-            body.AddArc(19, 1, 6, 6, 270, 90);
-            body.AddArc(19, 25, 6, 6, 0, 90);
-            body.AddArc(7, 25, 6, 6, 90, 90);
-            body.CloseFigure();
-            g.FillPath(Brushes.White, body);
-            using var screen = new SolidBrush(Color.FromArgb(0, 120, 212));
-            g.FillRectangle(screen, 9, 5, 14, 20);
-        }
-        return Icon.FromHandle(bitmap.GetHicon());
-    }
 }

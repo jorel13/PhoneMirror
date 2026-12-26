@@ -12,7 +12,9 @@
 | 2026-12-25 | Identify a phone by hardware serial | It is the same over USB and Wi-Fi and survives port changes |
 | 2026-12-25 | QR pairing shows our own code and runs `adb pair` | Same method Android Studio uses; nothing to type. New name and password for every attempt |
 | 2026-12-25 | QRCoder library (MIT) for the QR image | Small, and avoids writing our own encoder |
-
-## Open
-
-- Bundle scrcpy, or have setup download it? Recommended: download. See [Licensing.md](Licensing.md).
+| 2026-12-26 | Setup downloads the official scrcpy 5.2 zip and checks its SHA-256 | No redistribution of adb or the LGPL libraries. Needs internet during setup |
+| 2026-12-26 | Inno Setup, installed per user | No administrator prompt; it has built-in download, hash check and unzip |
+| 2026-12-26 | Ship the .NET runtime with the app | Non-technical users need no separate install. The installer is about 37 MB |
+| 2026-12-26 | Prefer Wi-Fi when a phone is also plugged in | Unplugging a charging phone does not close its window |
+| 2026-12-26 | Setup and uninstall stop only adb and scrcpy running from PhoneMirror's own folder | Another tool's adb must keep running |
+| 2026-12-26 | Uninstall keeps settings in %APPDATA% | Reinstalling keeps the phone list; the guide says how to delete it |

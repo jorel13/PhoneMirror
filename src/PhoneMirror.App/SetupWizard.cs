@@ -7,7 +7,10 @@ namespace PhoneMirror.App;
 internal sealed class SetupWizard : Form
 {
     private const int ScanPage = 2;
-    private const int DonePage = 3;
+    private const int CablePage = 3;
+    private const int DonePage = 4;
+
+    private static readonly TimeSpan CableHintAfter = TimeSpan.FromSeconds(30);
 
     private static readonly (string Heading, string Body)[] Pages =
     [
@@ -28,6 +31,12 @@ internal sealed class SetupWizard : Form
         ("Scan this code with your phone",
             "On the Wireless debugging page, tap Pair device with QR code and point the phone at this code. " +
             "The normal camera app will not work."),
+        ("Connect with a USB cable",
+            "1.  Samsung phones only: open Settings > Security and privacy > Auto Blocker and turn it off. " +
+            "It can block this connection. While it is off, only install apps from places you trust.\n\n" +
+            "2.  Open Settings > Developer options and turn on USB debugging.\n\n" +
+            "3.  Unlock the phone and plug it into this PC. Some cables only charge, so use one that can also transfer files.\n\n" +
+            "4.  When the phone asks to allow USB debugging, tick Always allow from this computer and tap Allow."),
         ("Your phone is ready", ""),
     ];
 
@@ -37,6 +46,7 @@ internal sealed class SetupWizard : Form
     private readonly Label _body = new() { AutoSize = true };
     private readonly PictureBox _qr = new() { SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.None, AccessibleName = "Pairing QR code" };
     private readonly Label _status = new() { AutoSize = true, Margin = new Padding(0, 8, 0, 0) };
+    private readonly LinkLabel _useCable = new() { Text = "Use a USB cable instead", AutoSize = true, Margin = new Padding(0, 14, 0, 0) };
     private readonly Button _back = new() { Text = "Back", AutoSize = true };
     private readonly Button _next = new() { Text = "Next", AutoSize = true };
     private readonly Button _close = new() { Text = "Cancel", AutoSize = true };
@@ -66,7 +76,7 @@ internal sealed class SetupWizard : Form
 
         var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(20, 16, 20, 0) };
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (Control control in new Control[] { _heading, _body, _qr, _status })
+        foreach (Control control in new Control[] { _heading, _body, _qr, _status, _useCable })
         {
             content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             content.Controls.Add(control);
@@ -85,7 +95,8 @@ internal sealed class SetupWizard : Form
         CancelButton = _close;
         ResumeLayout(true);
 
-        _back.Click += (_, _) => ShowPage(_page - 1);
+        _back.Click += (_, _) => ShowPage(_page == CablePage ? 1 : _page - 1);
+        _useCable.LinkClicked += (_, _) => ShowPage(CablePage);
         _next.Click += (_, _) => Next();
         _close.Click += (_, _) => Close();
         FormClosed += (_, _) => StopPairing();
@@ -108,10 +119,12 @@ internal sealed class SetupWizard : Form
         _qr.Visible = page == ScanPage;
         _status.Text = "";
         _back.Visible = page is > 0 and < DonePage;
-        _next.Visible = page != ScanPage;
+        _next.Visible = page is not (ScanPage or CablePage);
+        _useCable.Visible = page is 1 or ScanPage;
         _next.Text = page == DonePage ? "Show my phone" : "Next";
         _close.Text = page == DonePage ? "Close" : "Cancel";
         if (page == ScanPage) _ = PairAsync();
+        else if (page == CablePage) _ = WaitForCableAsync();
         else ActiveControl = _next;
     }
 
@@ -159,12 +172,7 @@ internal sealed class SetupWizard : Form
             cancel.ThrowIfCancellationRequested();
             if (result.Outcome == ConnectOutcome.Ready)
             {
-                var phone = result.Phone!;
-                var name = await _finder.GetNameAsync(phone) ?? phone.Model ?? "Phone";
-                cancel.ThrowIfCancellationRequested();
-                _phone = phone;
-                PhoneAdded?.Invoke(phone, name);
-                ShowPage(DonePage);
+                var name = await AddAsync(result.Phone!, cancel);
                 _body.Text = $"{name} is paired with this PC. You will not need to scan a code again unless the pairing is removed.\n\n" +
                     "To connect later, double-click the PhoneMirror icon near the clock.\n\n" +
                     "To remove this PC's access, open Developer options > Wireless debugging on the phone, " +
@@ -174,6 +182,53 @@ internal sealed class SetupWizard : Form
             _status.Text = "Pairing worked, but the phone has not connected yet.\n" +
                 "On the phone, turn Wireless debugging off and on again. Still looking...";
         }
+    }
+
+    private async Task<string> AddAsync(Phone phone, CancellationToken cancel)
+    {
+        var name = await _finder.GetNameAsync(phone) ?? phone.Model ?? "Phone";
+        cancel.ThrowIfCancellationRequested();
+        _phone = phone;
+        PhoneAdded?.Invoke(phone, name);
+        ShowPage(DonePage);
+        return name;
+    }
+
+    private async Task WaitForCableAsync()
+    {
+        using var source = new CancellationTokenSource();
+        _pairing = source;
+        var cancel = source.Token;
+        var started = DateTime.UtcNow;
+        try
+        {
+            while (true)
+            {
+                var phone = (await _finder.ScanUsbAsync()).FirstOrDefault();
+                cancel.ThrowIfCancellationRequested();
+                if (phone is { State: PhoneState.Ready })
+                {
+                    var name = await AddAsync(phone, cancel);
+                    _body.Text = $"{name} is connected by cable.\n\n" +
+                        "To connect later, plug the phone in and double-click the PhoneMirror icon near the clock.\n\n" +
+                        "To use Wi-Fi later, right-click the icon, choose Add a phone, and scan the code.\n\n" +
+                        "To remove this PC's access, open Developer options on the phone and choose Revoke USB debugging authorizations.";
+                    return;
+                }
+                _status.Text = phone is not null
+                    ? "Found the phone. Unlock it and tap Allow."
+                    : DateTime.UtcNow - started < CableHintAfter
+                        ? "Looking for the phone..."
+                        : "Still looking. Try another cable or USB port. If that does not help, see \"USB cable\" in the user guide.";
+                await Task.Delay(1000, cancel);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
+        {
+            if (!cancel.IsCancellationRequested) _status.Text = $"Something went wrong: {e.Message}\nChoose Back, then try again.";
+        }
+        finally { if (_pairing == source) _pairing = null; }
     }
 
     private void ShowQr(string text)

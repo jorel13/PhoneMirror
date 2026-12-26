@@ -5,10 +5,16 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>PhoneMirror</AssemblyName>
     <RootNamespace>PhoneMirror.App</RootNamespace>
+    <ApplicationIcon>PhoneMirror.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PhoneMirror.Core\PhoneMirror.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="PhoneMirror.ico" LogicalName="PhoneMirror.ico" />
+    <None Include="..\..\Docs\UserGuide.html" Link="UserGuide.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.10.0" />

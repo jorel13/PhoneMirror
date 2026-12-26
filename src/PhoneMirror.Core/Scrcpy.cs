@@ -17,12 +17,11 @@ public static class Scrcpy
     public static string? Find(string appFolder, string localAppData)
     {
         var packages = Path.Combine(localAppData, "Microsoft", "WinGet", "Packages");
-        IEnumerable<string> candidates = [Path.Combine(appFolder, "scrcpy", "scrcpy.exe")];
-        if (Directory.Exists(packages))
-            candidates = candidates.Concat(Directory.EnumerateDirectories(packages, "Genymobile.scrcpy*")
-                .SelectMany(d => Directory.EnumerateFiles(d, "scrcpy.exe", SearchOption.AllDirectories))
-                .OrderByDescending(File.GetLastWriteTimeUtc));
-        return candidates.FirstOrDefault(f => File.Exists(f) && File.Exists(AdbBeside(f)));
+        IEnumerable<string> folders = [Path.Combine(appFolder, "scrcpy")];
+        if (Directory.Exists(packages)) folders = folders.Concat(Directory.EnumerateDirectories(packages, "Genymobile.scrcpy*"));
+        return folders.Where(Directory.Exists)
+            .SelectMany(d => Directory.EnumerateFiles(d, "scrcpy.exe", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc))
+            .FirstOrDefault(f => File.Exists(AdbBeside(f)));
     }
 
     public static string AdbBeside(string scrcpyPath) => Path.Combine(Path.GetDirectoryName(scrcpyPath)!, "adb.exe");

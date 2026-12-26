@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Bump on every build that gets installed. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>jorel13</Authors>
     <Nullable>enable</Nullable>

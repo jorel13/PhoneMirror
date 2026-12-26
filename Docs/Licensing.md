@@ -13,6 +13,8 @@ Checked 2026-12-25 against scrcpy 5.2 for Windows (64-bit). This is an engineeri
 | adb, AdbWinApi | Apache 2.0 source | Include the license and notices |
 | libusb compiled into adb.exe | LGPL 2.1 | Include the license; provide libusb source and what is needed to relink adb |
 
+**Decision (2026-12-26): option 1 below.** Setup downloads scrcpy from its publisher. The installer itself contains only our code, QRCoder and the .NET runtime (both MIT), plus Inno Setup's code with its 7-Zip library (LGPL, for unzipping). Their notices are in `installer/` and are installed with the app.
+
 ## Google's SDK terms
 
 [Clause 3.4](https://developer.android.com/studio/terms) bans redistributing the SDK, except as third-party licenses require. Clause 3.5 says open source components are governed solely by their own licenses. adb's source is Apache 2.0, so redistribution looks allowed, but Google does not say so explicitly for its prebuilt adb.exe.
