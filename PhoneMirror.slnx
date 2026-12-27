@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/PhoneMirror.Core/PhoneMirror.Core.csproj" />
+  <Project Path="src/PhoneMirror.App/PhoneMirror.App.csproj" />
+  <Project Path="tests/PhoneMirror.Tests/PhoneMirror.Tests.csproj" />
+</Solution>

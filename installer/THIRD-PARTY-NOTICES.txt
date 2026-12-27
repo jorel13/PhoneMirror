@@ -1,0 +1,15 @@
+PhoneMirror uses these third-party parts.
+
+Downloaded from its own publisher during setup, not included in the installer:
+  scrcpy for Windows, with adb and its libraries
+  https://github.com/Genymobile/scrcpy - see LICENSE.txt in its folder
+
+Included with PhoneMirror:
+  QRCoder - MIT License - see QRCoder-LICENSE.txt
+  .NET and Windows Desktop runtimes - see dotnet-LICENSE.txt and dotnet-THIRD-PARTY-NOTICES.txt
+
+Used by the installer:
+  Inno Setup - https://jrsoftware.org/files/is/license.txt
+  7-Zip library by Igor Pavlov, recompiled by the Inno Setup project - GNU LGPL,
+  partly BSD, with the unRAR restriction. License: https://www.7-zip.org/license.txt
+  Source: https://github.com/jrsoftware/issrc and https://www.7-zip.org

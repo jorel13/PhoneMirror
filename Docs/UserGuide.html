@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneMirror user guide</title>
+<style>
+  :root { color-scheme: light dark; --link: #0b63b5; --line: #d5dae1; --note: #eef5fc; }
+  @media (prefers-color-scheme: dark) { :root { --link: #7cbcf5; --line: #444b55; --note: #1d2a38; } }
+  body { font: 17px/1.55 "Segoe UI", system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1.25rem; }
+  h1, h2, h3 { line-height: 1.25; }
+  h2 { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  a { color: var(--link); }
+  li { margin: .4rem 0; }
+  .note { background: var(--note); padding: .75rem 1rem; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>PhoneMirror user guide</h1>
+<p>PhoneMirror shows your Android phone in a window on your PC. You can use your PC's mouse and keyboard on it. It works over your home Wi-Fi or a USB cable, with no account and no cloud service.</p>
+<p><a href="#install">Install</a> · <a href="#phone">Add your phone</a> · <a href="#use">Everyday use</a> · <a href="#usb">USB cable</a> · <a href="#help">If something goes wrong</a> · <a href="#safety">Staying safe</a> · <a href="#remove">Remove</a></p>
+
+<h2 id="install">Install</h2>
+<p>You need a Windows 11 PC with internet access during setup, and an Android phone. Wi-Fi needs Android 11 or newer.</p>
+<ol>
+  <li>Run <b>PhoneMirror-Setup</b>. If Windows shows "Windows protected your PC", that is because the installer is not signed. If you got the file from someone you trust, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+  <li>Follow the steps. Setup also downloads scrcpy, the free program that shows the phone's screen.</li>
+  <li>Leave <b>Start PhoneMirror</b> ticked on the last page.</li>
+</ol>
+<p>PhoneMirror has no main window. Look for its phone icon near the clock. If you don't see it, click the <b>^</b> arrow there.</p>
+
+<h2 id="phone">Add your phone</h2>
+<p>You do this once for each phone. The setup window opens by itself the first time. Later, right-click the icon and choose <b>Add a phone</b>.</p>
+<ol>
+  <li>Connect the phone to the same Wi-Fi network as the PC.</li>
+  <li>On the phone, open <b>Settings &gt; About phone &gt; Software information</b> and tap <b>Build number</b> 7 times. This turns on Developer options. Some phones don't have the Software information step.</li>
+  <li>On Samsung phones, turn off <b>Settings &gt; Security and privacy &gt; Auto Blocker</b>. It can block the connection.</li>
+  <li>Open <b>Settings &gt; Developer options</b>, turn on <b>Wireless debugging</b>, and tap those words to open its page.</li>
+  <li>Tap <b>Pair device with QR code</b> and point the phone at the code on the PC. The normal camera app will not work.</li>
+</ol>
+<p>Menu names can differ a little between phones.</p>
+
+<h2 id="use">Everyday use</h2>
+<ul>
+  <li><b>Connect:</b> double-click the PhoneMirror icon. It opens the last phone you used.</li>
+  <li><b>Choose a phone:</b> right-click the icon.</li>
+  <li><b>Type:</b> click a text box in the phone window and use your PC keyboard.</li>
+  <li><b>Disconnect:</b> close the phone window.</li>
+</ul>
+<p>In that window, right-click means Back and middle-click means Home. <b>Alt+F</b> fills the screen.</p>
+<p>While connected, the phone's own screen turns off and its sound stays on the phone. You can change both in <b>Settings</b>, where you can also start PhoneMirror with Windows.</p>
+
+<h2 id="usb">USB cable</h2>
+<p>Use a cable if Wi-Fi isn't working or the phone can't scan the code.</p>
+<ol>
+  <li>On Samsung phones, turn off Auto Blocker, as above.</li>
+  <li>In <b>Developer options</b>, turn on <b>USB debugging</b>.</li>
+  <li>Unlock the phone and plug it into the PC.</li>
+  <li>When the phone asks, tick <b>Always allow from this computer</b> and tap <b>Allow</b>.</li>
+  <li>For a new phone, choose <b>Add a phone</b>, then <b>Use a USB cable instead</b> on the second page. For a phone you have already added, double-click the icon.</li>
+</ol>
+<p>If Wi-Fi and the cable both work, PhoneMirror uses Wi-Fi, so you can unplug the phone without losing the window.</p>
+<p><b>If the PC doesn't find the phone:</b></p>
+<ul>
+  <li>Try another cable. Some only charge.</li>
+  <li>Try another USB port, and keep the phone unlocked.</li>
+  <li>The PC may need the phone maker's USB driver. For Samsung, get it from <a href="https://developer.samsung.com/android-usb-driver">Samsung's driver page</a>. For others, see <a href="https://developer.android.com/studio/run/oem-usb">Google's list</a>.</li>
+</ul>
+
+<h2 id="help">If something goes wrong</h2>
+<h3>Could not find the phone</h3>
+<ol>
+  <li>Check that the phone and PC are on the same Wi-Fi network. Guest networks often keep devices apart.</li>
+  <li>Check that <b>Wireless debugging</b> is on. It may turn off when the phone restarts.</li>
+  <li>If it is on, turn it off and on again, then choose <b>Retry</b>.</li>
+  <li>Still stuck? Use a <a href="#usb">USB cable</a>.</li>
+</ol>
+<h3>The phone has not approved this PC</h3>
+<p>Unlock the phone, tap <b>Allow</b> on the debugging message, then choose <b>Retry</b>.</p>
+<h3>The code does not scan</h3>
+<p>Each code works once. If a try fails, PhoneMirror shows a new code: tap <b>Pair device with QR code</b> again.</p>
+<h3>scrcpy is not installed</h3>
+<p>Right-click the icon and choose <b>Exit</b>, then run the PhoneMirror installer again while connected to the internet.</p>
+
+<h2 id="safety">Staying safe</h2>
+<ul>
+  <li>Only use Wireless debugging on Wi-Fi you trust. Turn it off when you are elsewhere.</li>
+  <li>Only PCs you have paired or allowed can control the phone. Never scan a pairing code or tap Allow for a PC you don't know.</li>
+  <li>Anyone using your Windows account can open a paired phone, so lock your PC when you step away.</li>
+  <li>With Auto Blocker off, only install apps from places you trust. Turn it back on if you stop using PhoneMirror.</li>
+</ul>
+
+<h2 id="remove">Remove</h2>
+<p><b>Stop a PC from connecting:</b> on the phone, open <b>Developer options &gt; Wireless debugging</b>, tap the PC under <b>Paired devices</b>, and choose <b>Forget</b>. If you used a cable, also choose <b>Revoke USB debugging authorizations</b> in Developer options. "Forget this phone" in PhoneMirror only removes it from the PC's list.</p>
+<p><b>Uninstall:</b> right-click the icon and choose <b>Exit</b>. Then open Windows <b>Settings &gt; Apps &gt; Installed apps</b>, find PhoneMirror, and choose <b>Uninstall</b>. Your settings and list of phones stay in <code>%APPDATA%\PhoneMirror</code>. Delete that folder to remove them.</p>
+<p>When you are finished with PhoneMirror, turn off Wireless debugging and USB debugging on the phone.</p>
+</body>
+</html>
