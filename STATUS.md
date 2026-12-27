@@ -13,7 +13,7 @@ On the Galaxy S21 (Android 15), with earlier builds:
 - Pairing with a code, mirroring, typing, and reconnecting after Wireless debugging was turned off and on, without pairing again.
 - The 0.1.0 tray app: connect, disconnect, saved name, settings window and the not-found message.
 
-User confirmed on 2026-12-26: the installed 0.3.0 connects to the S21 over both Wi-Fi and USB.
+User confirmed on 2026-12-26: the installed 0.3.0 connects to the S21 over both Wi-Fi and USB, and scanning the wizard's QR code works.
 
 With simulated phones:
 
@@ -29,9 +29,8 @@ Installer, run silently in a temporary folder:
 ## Not yet verified
 
 - [ ] Whether a PC without Samsung's USB driver finds the phone by cable
-- [ ] Scan the wizard's QR code with the phone and finish pairing
 - [ ] Wizard and guide wording against the phone's real menus
-- [ ] Reconnect after a real phone restart. An attempt on 2026-12-25 did not count: the phone's uptime was still 19 days.
+- [ ] Reconnect after a real phone restart. The user reported a restart test working on 2026-12-26, but the phone's uptime afterwards was over 20 days, so it was not a phone restart. Check with `adb shell uptime`.
 - [ ] The installer on a PC without .NET or scrcpy
 - [ ] Start with Windows, sound on the PC, two phones, a changed phone IP address, and the message when the phone is off Wi-Fi
 
