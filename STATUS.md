@@ -1,10 +1,10 @@
 # Status
 
-**Version:** 0.3.0 - **Branch:** `feature/installer` - **Updated:** 2026-12-26
+**Version:** 0.3.0 - **Branch:** `main` - **Updated:** 2026-12-26
 
 ## Current state
 
-All four v1 steps are built: connection test, tray app, setup wizard, and USB fallback with installer and user guide. It works on the user's phone. What is left is the checks below. Nothing is merged to main or pushed.
+All four v1 steps are built: connection test, tray app, setup wizard, and USB fallback with installer and user guide. It works on the user's phone. What is left is the checks below. Merged to main on 2026-12-26; not pushed yet.
 
 ## Verified
 
@@ -37,7 +37,7 @@ Installer, run silently in a temporary folder:
 
 ## Next steps
 
-1. Merge to main when the user says "ship it", then push once the GitHub repo exists.
+1. Push once the user has created the GitHub repo (jorel13).
 2. Do the remaining checks above.
 3. Before any public release: scan for personal data including git history, and consider signing the installer.
 4. Companion phone app only if the restart check shows it is needed.
