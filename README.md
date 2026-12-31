@@ -1,12 +1,12 @@
 # PhoneMirror
 
-A Windows tray app that lets you see and control your Android phone from your PC, over home Wi-Fi or a USB cable. No account and no cloud service. It uses [scrcpy](https://github.com/Genymobile/scrcpy) for the mirroring.
+A Windows tray app that lets you see and control your Android phone from your PC, over home Wi-Fi or a USB cable, and copy files from the phone. No account and no cloud service. It uses [scrcpy](https://github.com/Genymobile/scrcpy) for the mirroring.
 
 ## Install and use
 
 Run `PhoneMirror-Setup-<version>.exe`. It installs for your Windows account only, needs no administrator rights, and downloads scrcpy during setup. A wizard then helps you add your phone.
 
-Everything else is in the [user guide](Docs/UserGuide.html): adding a phone, USB, problems, safety and uninstalling. The tray menu opens the same guide.
+Everything else is in the [user guide](Docs/UserGuide.html): adding a phone, copying files, USB, problems, safety and uninstalling. The tray menu opens the same guide.
 
 You need Windows 11 and an Android phone (Android 11 or newer for Wi-Fi). Windows 10 (2004 or newer) is allowed but not tested. The installer is not signed, so Windows may show a warning.
 

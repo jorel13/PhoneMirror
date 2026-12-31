@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace PhoneMirror.Core;
@@ -60,6 +61,9 @@ public sealed record AdbResult(int ExitCode, string Output);
 public interface IAdb
 {
     Task<AdbResult> RunAsync(TimeSpan timeout, params string[] arguments);
+
+    /// <summary>Copies one file from the phone. Cancelling stops it and throws.</summary>
+    Task<AdbResult> PullAsync(string serial, string remotePath, string localPath, CancellationToken cancel);
 }
 
 /// <summary>Runs adb commands. The adb server is shared with other tools, so this never stops it.</summary>
@@ -70,11 +74,29 @@ public sealed class AdbClient(string adbPath) : IAdb
 
     public async Task<AdbResult> RunAsync(TimeSpan timeout, params string[] arguments)
     {
+        using var cancel = new CancellationTokenSource(timeout);
+        try { return await RunAsync(arguments, cancel).ConfigureAwait(false); }
+        catch (OperationCanceledException)
+        {
+            _serverStarted = false;
+            return new AdbResult(-1, "adb did not answer in time");
+        }
+    }
+
+    public async Task<AdbResult> PullAsync(string serial, string remotePath, string localPath, CancellationToken cancel)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        return await RunAsync(["-s", serial, "pull", remotePath, localPath], stop).ConfigureAwait(false);
+    }
+
+    private async Task<AdbResult> RunAsync(string[] arguments, CancellationTokenSource cancel)
+    {
         await EnsureServerAsync().ConfigureAwait(false);
         using var process = new Process { StartInfo = NewStartInfo(arguments) };
         process.StartInfo.RedirectStandardOutput = true;
         process.StartInfo.RedirectStandardError = true;
-        using var cancel = new CancellationTokenSource(timeout);
+        process.StartInfo.StandardOutputEncoding = process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
+        cancel.Token.ThrowIfCancellationRequested();
         process.Start();
         try
         {
@@ -86,8 +108,8 @@ public sealed class AdbClient(string adbPath) : IAdb
         catch (OperationCanceledException)
         {
             try { process.Kill(); } catch (InvalidOperationException) { }
-            _serverStarted = false;
-            return new AdbResult(-1, "adb did not answer in time");
+            process.WaitForExit(2000);   // so it lets go of the file it was writing
+            throw;
         }
     }
 

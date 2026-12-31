@@ -18,3 +18,6 @@
 | 2026-12-26 | Prefer Wi-Fi when a phone is also plugged in | Unplugging a charging phone does not close its window |
 | 2026-12-26 | Setup and uninstall stop only adb and scrcpy running from PhoneMirror's own folder | Another tool's adb must keep running |
 | 2026-12-26 | Uninstall keeps settings in %APPDATA% | Reinstalling keeps the phone list; the guide says how to delete it |
+| 2026-12-30 | Copy files with `adb pull`, one file at a time | Uses the existing connection; gives progress, cancel and safe Windows names. Many tiny files are slower than copying a whole folder at once |
+| 2026-12-30 | File copying is one way and never changes the phone | A mistake cannot lose anything. Dragging onto the window already covers PC to phone |
+| 2026-12-30 | Browse shared storage only, no thumbnails | Android blocks private app data without root; thumbnails would add the most work |
