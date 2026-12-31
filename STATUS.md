@@ -1,12 +1,12 @@
 # Status
 
-**Version:** 0.4.0 - **Branch:** `feature/get-files` - **Updated:** 2026-12-30
+**Version:** 0.4.0 - **Branch:** `main` - **Updated:** 2026-12-30
 
 ## Current state
 
 All four v1 steps are built: connection test, tray app, setup wizard, and USB fallback with installer and user guide. It works on the user's phone. What is left is the checks below. Merged to main on 2026-12-26 and pushed to the private repo github.com/jorel13/PhoneMirror.
 
-0.4.0 adds **Get files from phone** (tray menu): newest photos, screenshots and downloads, plus browsing shared storage. It is on `feature/get-files`, not merged.
+0.4.0 adds **Get files from phone** (tray menu): newest photos, screenshots and downloads, plus browsing shared storage. Merged to main on 2026-12-30.
 
 ## Verified
 
@@ -44,10 +44,9 @@ Installer, run silently in a temporary folder:
 
 ## Next steps
 
-1. Install 0.4.0, try Get files from phone, then merge when the user says "ship it".
-2. Do the remaining checks above.
-3. Before any public release: scan for personal data including git history, and consider signing the installer.
-4. Companion phone app only if the restart check shows it is needed.
+1. Do the remaining checks above.
+2. Before any public release: scan for personal data including git history, and consider signing the installer.
+3. Companion phone app only if the restart check shows it is needed.
 
 ## Notes
 
