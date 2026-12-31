@@ -1,10 +1,12 @@
 # Status
 
-**Version:** 0.3.0 - **Branch:** `main` - **Updated:** 2026-12-26
+**Version:** 0.4.0 - **Branch:** `feature/get-files` - **Updated:** 2026-12-30
 
 ## Current state
 
 All four v1 steps are built: connection test, tray app, setup wizard, and USB fallback with installer and user guide. It works on the user's phone. What is left is the checks below. Merged to main on 2026-12-26 and pushed to the private repo github.com/jorel13/PhoneMirror.
+
+0.4.0 adds **Get files from phone** (tray menu): newest photos, screenshots and downloads, plus browsing shared storage. It is on `feature/get-files`, not merged.
 
 ## Verified
 
@@ -15,10 +17,13 @@ On the Galaxy S21 (Android 15), with earlier builds:
 
 User confirmed on 2026-12-26: the installed 0.3.0 connects to the S21 over both Wi-Fi and USB, and scanning the wizard's QR code works.
 
+0.4.0 copying code on the S21 over Wi-Fi (2026-12-30): newest files, a 1,539-item camera folder in 0.3s, awkward names, nested and empty folders, a 60 MB file that matched exactly, cancel, and a refused private folder.
+
 With simulated phones:
 
 - Setup wizard: QR pairing, a failed scan followed by a new code, cancel, and the USB page (waiting, not approved, ready).
 - USB is used when Wi-Fi is listed but does not answer, and a phone waiting for USB approval is no longer reported as not found.
+- File window: ticking, copying with progress, cancel, browsing, empty folder, and closing during a copy. No partial files were left.
 
 Installer, run silently in a temporary folder:
 
@@ -28,6 +33,9 @@ Installer, run silently in a temporary folder:
 
 ## Not yet verified
 
+- [ ] Get files from phone, clicked by hand in the installed app. The window and the real phone were tested separately.
+- [ ] Copying over USB, and losing the connection during a real copy
+- [ ] Copied text both ways, and dragging a file onto the phone window (scrcpy features the guide describes)
 - [ ] Whether a PC without Samsung's USB driver finds the phone by cable
 - [ ] Wizard and guide wording against the phone's real menus
 - [ ] Reconnect after a real phone restart. The user reported a restart test working on 2026-12-26, but the phone's uptime afterwards was over 20 days, so it was not a phone restart. Check with `adb shell uptime`.
@@ -36,9 +44,10 @@ Installer, run silently in a temporary folder:
 
 ## Next steps
 
-1. Do the remaining checks above.
-2. Before any public release: scan for personal data including git history, and consider signing the installer.
-3. Companion phone app only if the restart check shows it is needed.
+1. Install 0.4.0, try Get files from phone, then merge when the user says "ship it".
+2. Do the remaining checks above.
+3. Before any public release: scan for personal data including git history, and consider signing the installer.
+4. Companion phone app only if the restart check shows it is needed.
 
 ## Notes
 

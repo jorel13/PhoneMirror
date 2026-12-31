@@ -15,6 +15,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly System.Windows.Forms.Timer _refresh = new() { Interval = 4000 };
     private readonly Dictionary<string, MirrorSession> _sessions = [];
     private readonly HashSet<string> _busy = [];
+    private readonly Dictionary<string, FilesForm> _fileForms = [];
     private readonly string? _scrcpy;
     private readonly AdbClient? _adb;
     private readonly PhoneFinder? _finder;
@@ -68,6 +69,11 @@ internal sealed class TrayContext : ApplicationContext
             item.Click += (_, _) => { if (open) Disconnect(id); else Connect(id); };
             _menu.Items.Add(item);
         }
+        if (ids.Count == 1)
+            _menu.Items.Add(new ToolStripMenuItem("Get files from phone...", null, (_, _) => GetFiles(ids[0])) { Enabled = !_busy.Contains(ids[0]) });
+        else if (ids.Count > 1)
+            _menu.Items.Add(new ToolStripMenuItem("Get files from phone", null,
+                [.. ids.Select(id => new ToolStripMenuItem(Escape(NameOf(id)), null, (_, _) => GetFiles(id)) { Enabled = !_busy.Contains(id) })]));
         _menu.Items.Add("Add a phone...", null, (_, _) => ShowWizard());
 
         _menu.Items.Add(new ToolStripSeparator());
@@ -139,6 +145,40 @@ internal sealed class TrayContext : ApplicationContext
         finally
         {
             _busy.Remove(key);
+            _icon.Text = "PhoneMirror";
+        }
+    }
+
+    private async void GetFiles(string id)
+    {
+        if (_finder is null || _adb is null) { ScrcpyMissing(); return; }
+        if (_fileForms.TryGetValue(id, out var open)) { open.Activate(); return; }
+        if (!_busy.Add(id)) return;
+        _icon.Text = "PhoneMirror - connecting";
+        try
+        {
+            var result = await _finder.ConnectAsync(id, SearchTime);
+            if (result.Outcome != ConnectOutcome.Ready)
+            {
+                _busy.Remove(id);
+                var (title, text) = Explain(result.Outcome);
+                Problem(title, text, () => GetFiles(id));
+                return;
+            }
+            var form = new FilesForm(new PhoneFiles(_adb, result.Phone!.Target), NameOf(id)) { Icon = _icon.Icon };
+            form.FormClosed += (_, _) => _fileForms.Remove(id);
+            _fileForms[id] = form;
+            form.Show();
+            form.Activate();
+        }
+        catch (Exception e)
+        {
+            _busy.Remove(id);
+            Problem("Something went wrong", e.Message, () => GetFiles(id));
+        }
+        finally
+        {
+            _busy.Remove(id);
             _icon.Text = "PhoneMirror";
         }
     }
@@ -232,6 +272,7 @@ internal sealed class TrayContext : ApplicationContext
     {
         _refresh.Stop();
         _wizard?.Close();
+        foreach (var form in _fileForms.Values.ToList()) form.Close();
         foreach (var session in _sessions.Values.ToList()) session.Close();
         _icon.Visible = false;
         _icon.Dispose();

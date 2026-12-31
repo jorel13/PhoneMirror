@@ -10,10 +10,17 @@ internal sealed class FakeAdb : IAdb
     public List<string> Calls = [];
     public List<string> Dead = [];
 
+    public Func<string[], AdbResult>? Shell;
+    public Func<string, string, CancellationToken, Task<AdbResult>>? Pull;
+
+    public Task<AdbResult> PullAsync(string serial, string remotePath, string localPath, CancellationToken cancel) =>
+        Pull!(remotePath, localPath, cancel);
+
     public Task<AdbResult> RunAsync(TimeSpan timeout, params string[] arguments)
     {
         var call = string.Join(' ', arguments);
         lock (Calls) Calls.Add(call);
+        if (Shell is not null) return Task.FromResult(Shell(arguments));
         if (arguments[0] == "connect") OnConnect?.Invoke(arguments[1]);
         if (call.EndsWith("shell true") && Dead.Any(d => call.Contains(d))) return Task.FromResult(new AdbResult(1, "error: closed"));
         return Task.FromResult(new AdbResult(0, call switch

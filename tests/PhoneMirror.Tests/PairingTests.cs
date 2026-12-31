@@ -6,6 +6,8 @@ public class PairingTests
 {
     private sealed class PairAdb(string services, AdbResult pairResult) : IAdb
     {
+        public Task<AdbResult> PullAsync(string serial, string remotePath, string localPath, CancellationToken cancel) => throw new NotSupportedException();
+
         public List<string> PairCalls = [];
 
         public Task<AdbResult> RunAsync(TimeSpan timeout, params string[] arguments)
